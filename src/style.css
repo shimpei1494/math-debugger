@@ -1,0 +1,15 @@
+body{color:#eef5ff;font:16px/1.6 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:4vh 5vw}
+header{display:flex;align-items:center;justify-content:space-between;font-weight:700}
+small,b,output{color:#63ecd1}
+small{font:12px monospace;letter-spacing:1px}
+em{color:#ffbc75;font-style:normal}
+h1{font-size:clamp(21px,5vw,34px);margin:1em 0 0}
+p{color:#bacbe2}
+svg,section{background:#132239;border-radius:18px}
+svg,input{display:block;width:100%}
+input{accent-color:#ffbc75;margin:16px 0;cursor:pointer}
+section{padding:22px;margin-top:12px;font-variant-numeric:tabular-nums}
+output{font-size:24px;font-weight:700}
+button{border:1px solid #607591;border-radius:10px;background:transparent;color:inherit;padding:10px 14px;margin-right:8px;cursor:pointer}
+button:first-of-type{color:#0c1524;background:#63ecd1}

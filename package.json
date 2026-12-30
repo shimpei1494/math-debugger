@@ -1,0 +1,25 @@
+{
+  "name": "math-debugger",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "e2e": "e2e run"
+  },
+  "keywords": [],
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@solidjs/web": "^2.0.6",
+    "solid-js": "^2.0.6"
+  },
+  "devDependencies": {
+    "@e2e-dev/web": "^0.17.2",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@types/node": "^26.6.12",
+    "e2e": "^0.26.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
