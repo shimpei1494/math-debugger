@@ -213,7 +213,7 @@
 .fields strong { color: var(--mint); }
 .fields + .fields strong { color: var(--orange); }
 .fields label { gap: 5px; font-size: 13px; color: #afc0d6; min-width: 0; }
-.fields input {
+.component {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -226,17 +226,17 @@
   border: 1px solid #3d516d;
   border-radius: 7px;
 }
-.fields input:invalid { border-color: #ff9c87; }
+.component:invalid { border-color: #ff9c87; }
 .invalid { display: none; margin: 8px 0 0; color: #ffad9a; font-size: 13px; }
-.pair:has(:invalid) + .invalid { display: block; }
+.vectorControls:has(:invalid) .invalid { display: block; }
 
 @media (max-width: 1000px) {
   .vectorControls { padding: 12px; }
   .pair { gap: 10px; }
   .fields { gap: 5px; }
   .fields label { gap: 3px; }
-  .fields input { appearance: textfield; }
-  .fields input::-webkit-inner-spin-button { appearance: none; }
+  .component { appearance: textfield; }
+  .component::-webkit-inner-spin-button { appearance: none; }
 }
 @media (max-width: 430px) {
   .pair { grid-template-columns: 1fr; gap: 8px; }

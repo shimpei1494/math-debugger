@@ -1,4 +1,5 @@
-import { createEffect, Show } from "solid-js";
+import { Show } from "solid-js";
+import { ComponentInput, InputError } from "./ComponentInput";
 import { AngleControls } from "./AngleControls";
 import type { LabInput } from "./createLab";
 import type { VectorPair } from "../../math/vectorPair";
@@ -12,31 +13,19 @@ function VectorFields(props: Controls & { name: keyof VectorPair }) {
   return (
     <div class={styles.fields}>
       <strong>{label}</strong>
-      {(["x", "y"] as const).map(axis => {
-        const value = () => props.input.pair[props.name][axis];
-        // 「-」「1.」のような編集中の文字列を数値で上書きしない。
-        let field!: HTMLInputElement;
-        createEffect(value, next => {
-          if (document.activeElement !== field) field.value = String(next);
-        });
-        return (
-          <label>{axis}
-            <input
-              aria-label={`${label} の ${axis} 成分`}
-              type="number" min="-10" max="10" step="0.01" required
-              ref={element => { field = element; }}
-              onInput={() => {
-                const pair = props.input.pair;
-                if (!field.validity.valid) return props.onChange();
-                props.onChange({ pair: {
-                  ...pair, [props.name]: { ...pair[props.name], [axis]: field.valueAsNumber },
-                } });
-              }}
-              onBlur={event => { event.currentTarget.value = String(value()); }}
-            />
-          </label>
-        );
-      })}
+      {(["x", "y"] as const).map(axis =>
+        <label>{axis}
+          <ComponentInput label={`${label} の ${axis} 成分`} value={props.input.pair[props.name][axis]}
+            onEdit={value => {
+              if (value === undefined) return props.onChange();
+              const pair = props.input.pair;
+              props.onChange({ pair: {
+                ...pair, [props.name]: { ...pair[props.name], [axis]: value },
+              } });
+            }}
+          />
+        </label>
+      )}
     </div>
   );
 }
@@ -63,7 +52,7 @@ export function VectorControls(props: Props) {
           <VectorFields name="a" input={props.input} onChange={props.onChange} />
           <VectorFields name="b" input={props.input} onChange={props.onChange} />
         </div>
-        <p class={styles.invalid} role="alert">−10 から 10 まで、小数第 2 位以内で入力してください。計算には直前の値を使います。</p>
+        <InputError />
       </Show>
     </div>
   );

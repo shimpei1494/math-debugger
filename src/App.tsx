@@ -4,20 +4,24 @@ import { initialAngle, initialPair, type LabInput } from "./labs/shared/createLa
 
 const CrossProductLab = lazy(() => import("./labs/cross-product/CrossProductLab"));
 const LinearCombinationLab = lazy(() => import("./labs/linear-combination/LinearCombinationLab"));
+const MatrixTransformLab = lazy(() => import("./labs/matrix-transform/MatrixTransformLab"));
 
 const lessons = {
   "dot-product": "内積",
   "cross-product": "外積",
   "linear-combination": "線形結合",
+  "matrix-transform": "行列変換",
 };
 const routes = Object.keys(lessons) as (keyof typeof lessons)[];
 const currentRoute = () => routes.find(key => location.hash === "#" + key) ?? "dot-product";
+
+const componentsOnly = (key: keyof typeof lessons) => key === "linear-combination" || key === "matrix-transform";
 
 export function App() {
   const initial = currentRoute();
   const [route, setRoute] = createSignal(initial);
   const [input, setInput] = createSignal<LabInput>({
-    mode: initial === "linear-combination" ? "components" : "angle",
+    mode: componentsOnly(initial) ? "components" : "angle",
     angle: initialAngle,
     pair: initialPair,
   });
@@ -26,7 +30,7 @@ export function App() {
   onSettled(() => {
     const navigate = () => {
       const next = currentRoute();
-      if (next === "linear-combination") change({ mode: "components" });
+      if (componentsOnly(next)) change({ mode: "components" });
       setRoute(next);
     };
     window.addEventListener("hashchange", navigate);
@@ -53,6 +57,7 @@ export function App() {
           <Match when={route() === "dot-product"}><DotProductLab input={input()} onChange={change} /></Match>
           <Match when={route() === "cross-product"}><CrossProductLab input={input()} onChange={change} /></Match>
           <Match when={route() === "linear-combination"}><LinearCombinationLab input={input()} onChange={change} /></Match>
+          <Match when={route() === "matrix-transform"}><MatrixTransformLab input={input()} onChange={change} /></Match>
         </Switch>
       </Loading>
     </main>

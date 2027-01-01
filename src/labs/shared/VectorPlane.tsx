@@ -1,4 +1,5 @@
 import { createMemo, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Vector } from "../../math/vectorPair";
 import styles from "./lab.module.css";
 import { numberText } from "./numbers";
@@ -60,7 +61,9 @@ function frame(arrows: Arrow[]) {
   return { lines, x, y, xs: ticks(480, x(0), 1), ys: ticks(270, y(0), -1) };
 }
 
-export function VectorPlane(props: { label: string; arrows: Arrow[] }) {
+export type Plane = { x: (value: number) => number; y: (value: number) => number };
+
+export function VectorPlane(props: { label: string; arrows: Arrow[]; guide?: (plane: Plane) => JSX.Element }) {
   const grid = createMemo(() => frame(props.arrows));
   const ox = () => grid().x(0), oy = () => grid().y(0);
 
@@ -104,6 +107,7 @@ export function VectorPlane(props: { label: string; arrows: Arrow[] }) {
         </Show>
       }</For>
       <circle cx={ox()} cy={oy()} r="4" fill="#eef5ff" />
+      {props.guide?.(grid())}
     </svg>
   );
 }
