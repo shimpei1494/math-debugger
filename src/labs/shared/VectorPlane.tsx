@@ -16,8 +16,8 @@ export type Arrow = {
   dashed?: boolean;
 };
 
-function frame(arrows: Arrow[]) {
-  const points = [zero, ...arrows.flatMap(item => [item.from ?? zero, item.to])];
+function frame(arrows: Arrow[], bounds: Vector[] = []) {
+  const points = [zero, ...bounds, ...arrows.flatMap(item => [item.from ?? zero, item.to])];
   const xs = points.map(p => p.x), ys = points.map(p => p.y);
   const left = Math.min(...xs), right = Math.max(...xs);
   const bottom = Math.min(...ys), top = Math.max(...ys);
@@ -63,8 +63,16 @@ function frame(arrows: Arrow[]) {
 
 export type Plane = { x: (value: number) => number; y: (value: number) => number };
 
-export function VectorPlane(props: { label: string; arrows: Arrow[]; guide?: (plane: Plane) => JSX.Element }) {
-  const grid = createMemo(() => frame(props.arrows));
+type Props = {
+  label: string;
+  arrows: Arrow[];
+  bounds?: Vector[];
+  background?: (plane: Plane) => JSX.Element;
+  guide?: (plane: Plane) => JSX.Element;
+};
+
+export function VectorPlane(props: Props) {
+  const grid = createMemo(() => frame(props.arrows, props.bounds));
   const ox = () => grid().x(0), oy = () => grid().y(0);
 
   return (
@@ -89,6 +97,7 @@ export function VectorPlane(props: { label: string; arrows: Arrow[]; guide?: (pl
         <path d={`M0 ${oy()}H480M${ox()} 0V270`} stroke="#687e9b" />
         <text x={ox() - 10} y={oy() + 15}>0</text>
       </g>
+      {props.background?.(grid())}
       <For each={grid().lines} keyed={false}>{line =>
         <Show when={line().length > 0.001}>
           <g fill={line().color} opacity={line().faint ? 0.36 : 1}>

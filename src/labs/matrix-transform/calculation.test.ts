@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { transform, transforms } from "./calculation.ts";
+import { transforms } from "../../math/matrix.ts";
+import { transform } from "./calculation.ts";
 
 test("90° の反時計回りの回転は長さを保ち、4 回で元に戻る", () => {
   const a = { x: 3, y: -4 };

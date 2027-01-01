@@ -1,16 +1,19 @@
 import { createEffect, createSignal, lazy, Loading, Match, onSettled, Switch } from "solid-js";
+import { transforms } from "./math/matrix";
 import { DotProductLab } from "./labs/dot-product/DotProductLab";
 import { initialAngle, initialPair, type LabInput } from "./labs/shared/createLab";
 
 const CrossProductLab = lazy(() => import("./labs/cross-product/CrossProductLab"));
 const LinearCombinationLab = lazy(() => import("./labs/linear-combination/LinearCombinationLab"));
 const MatrixTransformLab = lazy(() => import("./labs/matrix-transform/MatrixTransformLab"));
+const DeterminantLab = lazy(() => import("./labs/determinant/DeterminantLab"));
 
 const lessons = {
   "dot-product": "内積",
   "cross-product": "外積",
   "linear-combination": "線形結合",
   "matrix-transform": "行列変換",
+  "determinant": "行列式",
 };
 const routes = Object.keys(lessons) as (keyof typeof lessons)[];
 const currentRoute = () => routes.find(key => location.hash === "#" + key) ?? "dot-product";
@@ -24,6 +27,7 @@ export function App() {
     mode: componentsOnly(initial) ? "components" : "angle",
     angle: initialAngle,
     pair: initialPair,
+    matrix: transforms.rotate,
   });
   const change = (patch: Partial<LabInput>) => setInput(previous => ({ ...previous, ...patch }));
 
@@ -58,6 +62,7 @@ export function App() {
           <Match when={route() === "cross-product"}><CrossProductLab input={input()} onChange={change} /></Match>
           <Match when={route() === "linear-combination"}><LinearCombinationLab input={input()} onChange={change} /></Match>
           <Match when={route() === "matrix-transform"}><MatrixTransformLab input={input()} onChange={change} /></Match>
+          <Match when={route() === "determinant"}><DeterminantLab input={input()} onChange={change} /></Match>
         </Switch>
       </Loading>
     </main>

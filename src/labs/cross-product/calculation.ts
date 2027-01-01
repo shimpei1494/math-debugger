@@ -1,4 +1,4 @@
-import { add, anglePair, dotComponents, magnitude, sumTerms, type VectorPair } from "../../math/vectorPair.ts";
+import { add, anglePair, dotComponents, magnitude, signedArea, type VectorPair } from "../../math/vectorPair.ts";
 
 export const steps = ["plane", "determinant", "direction", "area"] as const;
 export type Step = (typeof steps)[number];
@@ -11,7 +11,7 @@ export function calculateCrossProduct(angle: number, reversed = false) {
 export function crossProduct(pair: VectorPair, reversed = false) {
   const { a, b } = pair;
   const [u, v] = reversed ? [b, a] : [a, b];
-  const z = sumTerms(u.x * v.y, -u.y * v.x);
+  const z = signedArea(u, v);
   const base = magnitude(a);
   const area = Math.abs(z);
   return {

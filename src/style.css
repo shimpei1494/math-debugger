@@ -56,8 +56,12 @@ header a[aria-current] { color: #63ecd1; background: #1b4045; }
   header svg { width: 24px; }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 720px) {
   header { flex-wrap: wrap; height: auto; padding: 14px 0; row-gap: 12px; }
   header nav { width: 100%; }
   header a { flex: 1 0 auto; text-align: center; padding: 7px 4px; }
+}
+
+@media (max-width: 360px) {
+  header a { font-size: 13px; padding-inline: 2px; }
 }

@@ -1,4 +1,6 @@
-import { createMemo, createSignal } from "solid-js";
+import { createMemo } from "solid-js";
+import { sameMatrix, transforms } from "../../math/matrix";
+import { MatrixFields } from "../shared/MatrixFields";
 import { magnitude } from "../../math/vectorPair";
 import { ComponentInput, InputError } from "../shared/ComponentInput";
 import { createLab, initialPair, type LabProps } from "../shared/createLab";
@@ -6,10 +8,10 @@ import { Formula } from "../shared/Formula";
 import { coordinates, numberText } from "../shared/numbers";
 import { StepPanel } from "../shared/StepPanel";
 import { colors, VectorPlane, type Arrow } from "../shared/VectorPlane";
-import { steps, transform, transforms, type Matrix, type Step } from "./calculation";
+import { steps, transform, type Step } from "./calculation";
 import { MatrixGuide } from "./MatrixGuide";
 import styles from "../shared/lab.module.css";
-import css from "./matrix.module.css";
+import css from "../shared/matrix.module.css";
 
 const titles = {
   input: "行列とベクトルを読む",
@@ -29,17 +31,14 @@ const factor = (n: number) => n < 0 ? `(${numberText(n)})` : numberText(n);
 
 export default function MatrixTransformLab(props: LabProps) {
   const lab = createLab(props, steps);
-  const [matrix, setMatrix] = createSignal<Matrix>(transforms.rotate);
+  const matrix = () => props.input.matrix;
   const a = () => props.input.pair.a;
   const result = createMemo(() => transform(matrix(), a()));
-  const preset = createMemo(() => presets.find(([key]) =>
-    axes.every(row => axes.every(col => matrix()[row][col] === transforms[key][row][col]))
-  ));
-
-  function changeMatrix(next: Matrix) {
-    setMatrix(next);
-    lab.rewind();
-  }
+  const preset = createMemo(() => presets.find(([key]) => sameMatrix(matrix(), transforms[key])));
+  const activeRow = () => {
+    const step = lab.step();
+    return step === "x" || step === "y" ? step : undefined;
+  };
 
   function expression(step: Step, reached: boolean) {
     const { x, y } = matrix();
@@ -86,24 +85,13 @@ export default function MatrixTransformLab(props: LabProps) {
             <div class={css.presets} role="group" aria-label="変換の種類">
               {presets.map(([key, label]) =>
                 <button type="button" aria-pressed={preset()?.[0] === key ? "true" : "false"}
-                  onClick={() => changeMatrix(transforms[key])}>{label}</button>
+                  onClick={() => lab.edit({ matrix: transforms[key] })}>{label}</button>
               )}
             </div>
             <div class={css.editor}>
               <strong>M</strong>
-              <div class={css.brackets} role="group" aria-label="行列 M">
-                {axes.map((row, i) =>
-                  <div class={css.row} data-active={lab.step() === row ? "true" : undefined}>
-                    {axes.map((col, j) =>
-                      <ComponentInput label={`M の ${i + 1} 行 ${j + 1} 列`} value={matrix()[row][col]}
-                        onEdit={n => {
-                          if (n === undefined) return lab.rewind();
-                          changeMatrix({ ...matrix(), [row]: { ...matrix()[row], [col]: n } });
-                        }} />
-                    )}
-                  </div>
-                )}
-              </div>
+              <MatrixFields matrix={matrix()} activeRow={activeRow()}
+                onEdit={next => next ? lab.edit({ matrix: next }) : lab.rewind()} />
               <span>×</span>
               <b>A</b>
               <div class={css.brackets} role="group" aria-label="ベクトル A">
@@ -116,8 +104,7 @@ export default function MatrixTransformLab(props: LabProps) {
                 )}
               </div>
               <button type="button" onClick={() => {
-                setMatrix(transforms.rotate);
-                lab.edit({ pair: { ...props.input.pair, a: initialPair.a } });
+                lab.edit({ matrix: transforms.rotate, pair: { ...props.input.pair, a: initialPair.a } });
               }}>リセット</button>
             </div>
             <InputError />

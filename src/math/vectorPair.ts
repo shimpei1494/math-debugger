@@ -39,6 +39,11 @@ export function sumTerms(x: number, y: number) {
   return Math.abs(sum) <= Number.EPSILON * (Math.abs(x) + Math.abs(y)) ? 0 : sum;
 }
 
+// xy 平面の外積の z 成分。u, v を列に持つ行列の行列式に等しい。
+export function signedArea(u: Vector, v: Vector) {
+  return sumTerms(u.x * v.y, -u.y * v.x);
+}
+
 export function dotComponents({ a, b }: VectorPair) {
   const products = { x: a.x * b.x, y: a.y * b.y };
   const dot = sumTerms(products.x, products.y);
