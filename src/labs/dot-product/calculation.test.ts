@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calculateDotProduct } from "./calculation.ts";
+import { angleFromDirection, calculateDotProduct } from "./calculation.ts";
 
 test("60° の B は (1, √3) で内積は 3", () => {
   const { b, dot } = calculateDotProduct(60);
@@ -32,4 +32,15 @@ test("教材の範囲外や非有限の角度は受け付けない", () => {
   for (const angle of [-1, 181, NaN, Infinity, -Infinity]) {
     assert.throws(() => calculateDotProduct(angle), RangeError);
   }
+});
+
+test("ドラッグ方向を半円上の整数角度に変換し、原点では変更しない", () => {
+  for (let angle = 0; angle <= 180; angle++) {
+    const { b } = calculateDotProduct(angle);
+    assert.equal(angleFromDirection(b.x, b.y), angle);
+  }
+  assert.equal(angleFromDirection(0, 0), undefined);
+  assert.equal(angleFromDirection(0, -1), undefined);
+  assert.equal(angleFromDirection(1, -1), 0);
+  assert.equal(angleFromDirection(-1, -1), 180);
 });

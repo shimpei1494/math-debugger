@@ -41,10 +41,10 @@ export function DotProductLab() {
   return (
     <article class={styles.lab}>
       <h1>内積が 0 になるのはいつ？</h1>
-      <p class={styles.intro}>長さ {lengthA} の <b>A</b> を固定して、長さ {lengthB} の <em>B</em> を回してみよう。</p>
+      <p class={styles.intro}>長さ {lengthA} の <b>A</b> を固定して、長さ {lengthB} の <em>B</em> の先端をドラッグしてみよう。</p>
       <div class={styles.workspace}>
         <section class={styles.graph} aria-label="ベクトルの操作">
-          <VectorDiagram angle={angle()} calculation={calculation()} step={step()} />
+          <VectorDiagram angle={angle()} calculation={calculation()} step={step()} onAngleChange={changeAngle} />
           <div class={styles.controls}>
             <div class={styles.settings}>
               <label for={angleId}>角度 θ <strong>{angle()}°</strong></label>

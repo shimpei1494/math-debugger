@@ -20,13 +20,22 @@ const expressions = {
 function formula(step: Step, { b, products, dot, projection }: DotProduct) {
   switch (step) {
     case "components":
-      return `A = (${lengthA}, 0)　B ≈ (${b.x.toFixed(2)}, ${b.y.toFixed(2)})`;
+      return <>
+        A = ({lengthA}, 0)　B ≈ (<span class={styles.horizontal}>{b.x.toFixed(2)}</span>,{" "}
+        <span class={styles.vertical}>{b.y.toFixed(2)}</span>)
+      </>;
     case "products":
-      return `${lengthA} × Bₓ ≈ ${products.x.toFixed(2)}　0 × Bᵧ = ${products.y}`;
+      return <>
+        <span class={styles.horizontal}>{lengthA} × Bₓ ≈ {products.x.toFixed(2)}</span>{"　"}
+        <span class={styles.vertical}>0 × Bᵧ = {products.y}</span>
+      </>;
     case "sum":
-      return `${products.x.toFixed(2)} + ${products.y} = ${dot.toFixed(2)}`;
+      return <>
+        <span class={styles.horizontal}>{products.x.toFixed(2)}</span> + <span class={styles.vertical}>{products.y}</span> ={" "}
+        <span class={styles.total}>{dot.toFixed(2)}</span>
+      </>;
     case "projection":
-      return `(A · B) ÷ |A| = Bₓ ≈ ${projection.toFixed(2)}`;
+      return <>(A · B) ÷ |A| = <span class={styles.horizontal}>Bₓ ≈ {projection.toFixed(2)}</span></>;
   }
 }
 

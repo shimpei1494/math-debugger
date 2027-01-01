@@ -23,7 +23,7 @@ test.describe("内積", () => {
 
   test("直交からスライダーを動かすと図・符号・数値が更新される", async ({ screen, browser }) => {
     await screen.getByRole("button", { name: "直交させる" }).click();
-    await screen.getByText("0.00").waitFor();
+    await screen.getByRole("status").filter({ hasText: "0.00" }).waitFor();
 
     await screen.getByRole("slider").press("ArrowRight");
 
@@ -35,7 +35,7 @@ test.describe("内積", () => {
 
   test("リセットで角度と内積が初期値に戻る", async ({ screen }) => {
     await screen.getByRole("button", { name: "直交させる" }).click();
-    await screen.getByText("0.00").waitFor();
+    await screen.getByRole("status").filter({ hasText: "0.00" }).waitFor();
 
     await screen.getByRole("button", { name: "リセット" }).click();
 

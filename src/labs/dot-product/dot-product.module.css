@@ -188,3 +188,51 @@
   .transport { gap: 6px; }
   .transport button { gap: 4px; font-size: 13px; }
 }
+
+.hitArea {
+  fill: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle {
+  fill: #ffbc751c;
+  stroke: #ffbc75a6;
+  stroke-width: 1.2;
+}
+
+.diagram:has(.hitArea:hover) .handle { stroke: var(--orange); fill: #ffbc7544; }
+.hitArea:active { cursor: grabbing; }
+
+.diagram .horizontal, [aria-current] .horizontal { color: var(--orange); fill: var(--orange); }
+.diagram text.vertical, [aria-current] .vertical { color: #c4afff; fill: #c4afff; }
+.diagram .total, [aria-current] .total { color: var(--mint); fill: var(--mint); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace, .rise, .project {
+    stroke-dasharray: 1;
+    animation: draw 450ms ease-out both;
+  }
+  .rise { animation-delay: 350ms; }
+  .project { animation-delay: 550ms; }
+  .foot { animation: drop 550ms ease-in-out both; }
+  .diagram .horizontal, [aria-current] .horizontal { animation: emphasize 500ms ease-out; }
+  .diagram .vertical, [aria-current] .vertical { animation: emphasize 500ms ease-out 350ms; }
+  .diagram .total, [aria-current] .total { animation: emphasize 500ms ease-out 450ms; }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes drop {
+  from { transform: translateY(var(--from-y)); }
+  to { transform: translateY(0); }
+}
+
+@keyframes emphasize {
+  0% { opacity: .55; }
+  50% { filter: brightness(1.4); }
+  100% { opacity: 1; }
+}
