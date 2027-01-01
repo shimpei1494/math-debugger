@@ -1,4 +1,6 @@
-import { lengthA } from "../../math/vectorPair";
+import { Formula } from "../shared/Formula";
+import { numberText, coordinates } from "../shared/numbers";
+import { lengthA, type VectorPair, type dotComponents } from "../../math/vectorPair";
 import type { DotProduct } from "./calculation";
 import type { Step } from "./steps";
 import styles from "./dot-product.module.css";
@@ -36,5 +38,23 @@ export function formula(step: Step, { b, products, dot, projection }: DotProduct
       </>;
     case "projection":
       return <>(A · B) ÷ |A| = <span class={styles.horizontal}>Bₓ ≈ {projection.toFixed(2)}</span></>;
+  }
+}
+
+export function componentFormula(
+  step: Step, reached: boolean, { a, b }: VectorPair,
+  { products, dot, projection }: ReturnType<typeof dotComponents>,
+) {
+  if (step === "projection") {
+    if (projection === null) return "A がゼロのため定義できません";
+    const ratio = "\\frac{A \\cdot B}{|A|}";
+    return <Formula tex={reached ? `${ratio} \\approx ${numberText(projection)}` : ratio} />;
+  }
+  if (!reached) return <Formula tex={expressions[step]} />;
+  const x = numberText(products.x), y = numberText(products.y);
+  switch (step) {
+    case "components": return <Formula tex={`A=${coordinates(a)},\\;B=${coordinates(b)}`} />;
+    case "products": return <Formula tex={`A_x B_x=${x},\\; A_y B_y=${y}`} />;
+    case "sum": return <Formula tex={`${x} + (${y}) = ${numberText(dot)}`} />;
   }
 }

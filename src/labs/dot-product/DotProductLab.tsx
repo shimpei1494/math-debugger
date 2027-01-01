@@ -1,12 +1,14 @@
-import { createMemo } from "solid-js";
-import { lengthA, lengthB } from "../../math/vectorPair";
-import { AngleControls } from "../shared/AngleControls";
+import { createMemo, Show } from "solid-js";
+import { dotComponents, lengthA, lengthB, magnitude } from "../../math/vectorPair";
+import { VectorControls } from "../shared/VectorControls";
+import { VectorPlane, colors, type Arrow } from "../shared/VectorPlane";
+import { coordinates, numberText } from "../shared/numbers";
 import { Formula } from "../shared/Formula";
 import { createLab, type LabProps } from "../shared/createLab";
 import { StepPanel } from "../shared/StepPanel";
 import styles from "../shared/lab.module.css";
 import { calculateDotProduct } from "./calculation";
-import { expressions, formula, titles } from "./formulas";
+import { componentFormula, expressions, formula, titles } from "./formulas";
 import { steps, type Step } from "./steps";
 import { VectorDiagram } from "./VectorDiagram";
 
@@ -22,21 +24,54 @@ function explain(step: Step, dot: number) {
 
 export function DotProductLab(props: LabProps) {
   const lab = createLab(props, steps);
-  const calculation = createMemo(() => calculateDotProduct(props.angle));
+  const calculation = createMemo(() => calculateDotProduct(props.input.angle));
+
+  const custom = () => props.input.mode === "components";
+  const components = createMemo(() => dotComponents(props.input.pair));
+
+  const arrows = createMemo<Arrow[]>(() => {
+    const { a, b } = props.input.pair;
+    const { foot } = components();
+    const lines: Arrow[] = [
+      { to: a, label: "A", color: colors.a },
+      { to: b, label: "B", color: colors.b },
+    ];
+    if (foot && lab.step() === "projection") {
+      lines.push({ from: b, to: foot, label: "", color: colors.b, dashed: true },
+                 { to: foot, label: "P", color: colors.result });
+    }
+    return lines;
+  });
+
+  function componentHint() {
+    const { dot, projection } = components();
+    if (projection === null) return "A がゼロベクトルなので、A 方向への射影は定義できません。";
+    if (magnitude(props.input.pair.b) === 0) return "B はゼロベクトルです。角度は定義されませんが、内積は 0 です。";
+    if (dot === 0) return "2 本は直交しています。B を A 方向に射影すると原点に重なります。";
+    if (lab.step() === "projection") return "P は射影の終点です。符号は A と同じ向きなら正、逆なら負です。";
+    return dot > 0 ? "なす角は 90° より小さく、内積は正です。" : "なす角は 90° より大きく、内積は負です。";
+  }
 
   return (
     <article class={styles.lab}>
       <h1>内積が 0 になるのはいつ？</h1>
-      <p class={styles.intro}>長さ {lengthA} の <b>A</b> を固定して、長さ {lengthB} の <em>B</em> の先端をドラッグしてみよう。</p>
+      <p class={styles.intro}><Show when={!custom()} fallback="A と B の成分を変えて、2 つの積が打ち消し合う条件を探そう。">長さ {lengthA} の <b>A</b> を固定して、長さ {lengthB} の <em>B</em> の先端をドラッグしてみよう。</Show></p>
       <div class={styles.workspace}>
         <section class={styles.graph} aria-label="ベクトルの操作">
-          <VectorDiagram angle={props.angle} calculation={calculation()} step={lab.step()} onAngleChange={lab.changeAngle} />
-          <AngleControls id={lab.angleId} angle={props.angle} onChange={lab.changeAngle} onReset={lab.reset} />
+          <Show when={custom()} fallback={
+            <VectorDiagram angle={props.input.angle} calculation={calculation()} step={lab.step()} onAngleChange={lab.changeAngle} />
+          }>
+            <VectorPlane arrows={arrows()} label={`A = ${coordinates(props.input.pair.a)}、B = ${coordinates(props.input.pair.b)}、内積 ${numberText(components().dot)}`} />
+          </Show>
+          <VectorControls id={lab.angleId} input={props.input} onChange={lab.edit} onReset={lab.reset} />
         </section>
         <StepPanel
           steps={steps}
           titles={titles}
-          formula={(step, reached) => reached ? formula(step, calculation()) : <Formula tex={expressions[step]} />}
+          formula={(step, reached) => {
+            if (custom()) return componentFormula(step, reached, props.input.pair, components());
+            return reached ? formula(step, calculation()) : <Formula tex={expressions[step]} />;
+          }}
           playback={lab.playback()}
           onSeek={lab.seek}
           onToggle={lab.toggle}
@@ -44,10 +79,10 @@ export function DotProductLab(props: LabProps) {
       </div>
       <section class={styles.result} aria-label="内積の計算結果">
         <div>
-          <Formula tex={`A \\cdot B = ${lengthA} \\times ${lengthB} \\times \\cos(${props.angle}^\\circ) \\approx`} />
-          <output for={lab.angleId}>{calculation().dot.toFixed(2)}</output>
+          <Formula tex={custom() ? "A \\cdot B = A_x B_x + A_y B_y =" : `A \\cdot B = ${lengthA} \\times ${lengthB} \\times \\cos(${props.input.angle}^\\circ) \\approx`} />
+          <output>{custom() ? numberText(components().dot) : calculation().dot.toFixed(2)}</output>
         </div>
-        <p aria-live="polite">{explain(lab.step(), calculation().dot)}</p>
+        <p aria-live="polite">{custom() ? componentHint() : explain(lab.step(), calculation().dot)}</p>
       </section>
     </article>
   );

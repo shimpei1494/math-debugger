@@ -1,11 +1,12 @@
 import { createMemo, createSignal } from "solid-js";
-import { lengthA, lengthB } from "../../math/vectorPair";
-import { AngleControls } from "../shared/AngleControls";
+import { lengthA, lengthB, magnitude } from "../../math/vectorPair";
+import { VectorControls } from "../shared/VectorControls";
+import { coordinates, numberText } from "../shared/numbers";
 import { Formula } from "../shared/Formula";
 import { createLab, type LabProps } from "../shared/createLab";
 import { StepPanel } from "../shared/StepPanel";
 import styles from "../shared/lab.module.css";
-import { calculateCrossProduct, steps, type Step } from "./calculation";
+import { calculateCrossProduct, crossProduct, steps, type Step } from "./calculation";
 import { CrossDiagram, initialView } from "./CrossDiagram";
 import css from "./cross-product.module.css";
 
@@ -20,35 +21,44 @@ export default function CrossProductLab(props: LabProps) {
   const lab = createLab(props, steps);
   const [reversed, setReversed] = createSignal(false);
   const [view, setView] = createSignal(initialView);
-  const result = createMemo(() => calculateCrossProduct(props.angle, reversed()));
+  const custom = () => props.input.mode === "components";
+  const result = createMemo(() => custom()
+    ? crossProduct(props.input.pair, reversed())
+    : calculateCrossProduct(props.input.angle, reversed()));
   const order = () => reversed() ? "B × A" : "A × B";
 
+  const format = (n: number) => custom() ? numberText(n) : n.toFixed(2);
+
   function expression(step: Step, reached: boolean) {
-    const { b, z, area } = result();
+    const { a, b, z, area } = result();
     const product = reversed() ? "B \\times A" : "A \\times B";
     switch (step) {
       case "plane":
+        if (custom()) return `A=${coordinates(a)},\\;B=${coordinates(b)}`;
         return `A=(${lengthA},0,0),\\; B \\approx (${b.x.toFixed(2)},${b.y.toFixed(2)},0)`;
       case "determinant": {
         const terms = reversed() ? "B_x A_y - B_y A_x" : "A_x B_y - A_y B_x";
-        return `z = ${terms}` + (reached ? ` \\approx ${z.toFixed(2)}` : "");
+        return `z = ${terms}` + (reached ? ` \\approx ${format(z)}` : "");
       }
       case "direction":
-        return `${product} ` + (reached ? `\\approx (0, 0, ${z.toFixed(2)})` : "= (0,0,z)");
+        return `${product} ` + (reached ? `\\approx (0, 0, ${format(z)})` : "= (0,0,z)");
       case "area":
-        return `S = |${product}| = |z|` + (reached ? ` \\approx ${area.toFixed(2)}` : "");
+        return `S = |${product}| = |z|` + (reached ? ` \\approx ${format(area)}` : "");
     }
   }
 
   function explain() {
+    const { base, height, b } = result();
+    if (height === null || magnitude(b) === 0) return "一方がゼロベクトルなので、外積もゼロベクトルです。";
     if (result().area === 0) return "平行なので面積は 0。外積はゼロベクトルで、向きはありません。";
     switch (lab.step()) {
       case "plane": return "青い平行四辺形の面積が、紫の矢印の長さと一致します。";
       case "determinant": return "A と B の z 成分は 0 なので、外積には z 成分だけが残ります。";
-      case "direction": return reversed()
-        ? "右手の指を B から A に曲げると、親指は −z 方向を指します。"
-        : "右手の指を A から B に曲げると、親指は +z 方向を指します。";
-      case "area": return `底辺は ${lengthA}、高さは約 ${result().b.y.toFixed(2)}。順序を変えても面積は同じです。`;
+      case "direction": {
+        const from = reversed() ? "B から A" : "A から B";
+        return `右手の指を ${from} に曲げると、親指は ${result().z > 0 ? "+" : "−"}z 方向を指します。`;
+      }
+      case "area": return `底辺は約 ${numberText(base)}、高さは約 ${numberText(height)}。順序を変えても面積は同じです。`;
     }
   }
 
@@ -69,8 +79,8 @@ export default function CrossProductLab(props: LabProps) {
             <span>{result().z === 0 ? "向きなし" : result().z > 0 ? "+z 方向" : "−z 方向"}</span>
             <button type="button" onClick={() => setView(initialView)}>視点を戻す</button>
           </div>
-          <CrossDiagram result={result()} order={order()} step={lab.step()} view={view()} onViewChange={setView} />
-          <AngleControls id={lab.angleId} angle={props.angle} onChange={lab.changeAngle} onReset={() => {
+          <CrossDiagram result={result()} order={order()} format={format} step={lab.step()} view={view()} onViewChange={setView} />
+          <VectorControls id={lab.angleId} input={props.input} onChange={lab.edit} onReset={() => {
             lab.reset();
             setReversed(false);
             setView(initialView);
@@ -87,8 +97,8 @@ export default function CrossProductLab(props: LabProps) {
       </div>
       <section class={styles.result} aria-label="平行四辺形の面積">
         <div>
-          <Formula tex={`S = ${lengthA} \\times ${lengthB} \\times \\sin(${props.angle}^\\circ) \\approx`} />
-          <output for={lab.angleId} aria-label="面積">{result().area.toFixed(2)}</output>
+          <Formula tex={custom() ? "S = |A_x B_y - A_y B_x| =" : `S = ${lengthA} \\times ${lengthB} \\times \\sin(${props.input.angle}^\\circ) \\approx`} />
+          <output aria-label="面積">{format(result().area)}</output>
         </div>
         <p aria-live="polite">{explain()}</p>
       </section>

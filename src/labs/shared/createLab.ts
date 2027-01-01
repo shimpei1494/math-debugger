@@ -1,15 +1,18 @@
 import { createEffect, createSignal, createUniqueId } from "solid-js";
+import type { VectorPair } from "../../math/vectorPair";
 import { playbackFor, start, stepDuration } from "./playback";
 
 export const initialAngle = 60;
-export type LabProps = { angle: number; onAngleChange: (angle: number) => void };
+export const initialPair: VectorPair = { a: { x: 2, y: 1 }, b: { x: -1, y: 2 } };
+export type LabInput = { mode: "angle" | "components"; angle: number; pair: VectorPair };
+export type LabProps = { input: LabInput; onChange: (patch: Partial<LabInput>) => void };
 
 export function createLab<T extends string>(props: LabProps, steps: readonly T[]) {
   const [playback, setPlayback] = createSignal(start);
   const { advance, seek, toggle } = playbackFor(steps.length);
 
-  function changeAngle(angle: number) {
-    props.onAngleChange(angle);
+  function edit(patch?: Partial<LabInput>) {
+    if (patch) props.onChange(patch);
     setPlayback(start);
   }
 
@@ -26,8 +29,9 @@ export function createLab<T extends string>(props: LabProps, steps: readonly T[]
     angleId: createUniqueId(),
     playback,
     step: () => steps[playback().index],
-    changeAngle,
-    reset: () => changeAngle(initialAngle),
+    edit,
+    changeAngle: (angle: number) => edit({ angle }),
+    reset: () => edit(props.input.mode === "angle" ? { angle: initialAngle } : { pair: initialPair }),
     rewind: () => setPlayback(start),
     seek: (index: number) => setPlayback(seek(index)),
     toggle: () => setPlayback(toggle),

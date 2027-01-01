@@ -1,12 +1,10 @@
-import { lengthA, vectorB } from "../../math/vectorPair.ts";
+import { anglePair, dotComponents } from "../../math/vectorPair.ts";
 
 // A = (lengthA, 0) を固定する教材。B の x 成分がそのまま A 方向の符号付き射影になる。
 export function calculateDotProduct(angleDegrees: number) {
-  const b = vectorB(angleDegrees);
-  const products = { x: lengthA * b.x, y: 0 * b.y };
-  const dot = products.x + products.y;
-  const projection = dot / lengthA;
-  return { b, products, dot, projection };
+  const pair = anglePair(angleDegrees);
+  const { products, dot } = dotComponents(pair);
+  return { b: pair.b, products, dot, projection: pair.b.x };
 }
 
 export type DotProduct = ReturnType<typeof calculateDotProduct>;

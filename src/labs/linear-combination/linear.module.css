@@ -1,0 +1,20 @@
+.factors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--edge);
+}
+
+.factors label {
+  min-width: 0;
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.factors label + label { color: var(--orange); }
+.factors span { display: flex; justify-content: space-between; }
+.factors label > span:last-child { color: #a3b6cf; font: 12px monospace; }
+.factors strong { font-size: 17px; }
+.factors input { width: 100%; margin: 0; height: 26px; cursor: pointer; accent-color: currentColor; color: inherit; }

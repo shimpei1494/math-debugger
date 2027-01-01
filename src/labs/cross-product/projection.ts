@@ -30,7 +30,9 @@ export function projectScene(value: CrossProduct, view: View) {
   const b = project(value.b.x, value.b.y);
   const corner = project(value.corner.x, value.corner.y);
   const normal = project(0, 0, value.z);
+  const foot = value.foot && project(value.foot.x, value.foot.y);
   const points = [a, b, corner, project(0, 0)];
+  if (foot) points.push(foot);
   const xs = points.map(p => p.x);
   const ys = points.map(p => p.y);
   const left = Math.min(...xs), right = Math.max(...xs);
@@ -45,14 +47,15 @@ export function projectScene(value: CrossProduct, view: View) {
   const xy = (x: number, y: number) => screen(project(x, y));
   const segment = (from: Point, to: Point) => `M${from.x} ${from.y}L${to.x} ${to.y}`;
   let grid = "";
-  for (let i = -25; i <= 25; i++) {
-    grid += segment(xy(i, -25), xy(i, 25)) + segment(xy(-25, i), xy(25, i));
+  const unit = 10 ** Math.floor(Math.log10(100 / scale));
+  for (let i = -25 * unit; i <= 25 * unit; i += unit) {
+    grid += segment(xy(i, -25 * unit), xy(i, 25 * unit)) + segment(xy(-25 * unit, i), xy(25 * unit, i));
   }
 
   return {
     origin, a: screen(a), b: screen(b), corner: screen(corner), normal: screen(normal),
-    foot: xy(value.b.x, 0), grid,
-    axes: segment(xy(-25, 0), xy(25, 0)) + segment(xy(0, -25), xy(0, 25)),
+    foot: foot && screen(foot), grid,
+    axes: segment(xy(-25 * unit, 0), xy(25 * unit, 0)) + segment(xy(0, -25 * unit), xy(0, 25 * unit)),
     basis: [project(1, 0), project(0, 1), project(0, 0, 1)],
   };
 }

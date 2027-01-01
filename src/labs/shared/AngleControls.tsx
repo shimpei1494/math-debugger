@@ -4,7 +4,6 @@ type Props = {
   id: string;
   angle: number;
   onChange: (value: number) => void;
-  onReset: () => void;
 };
 
 export function AngleControls(props: Props) {
@@ -15,10 +14,6 @@ export function AngleControls(props: Props) {
         <button type="button" onClick={() => props.onChange(90)}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2V17H18M3 11H9V17" /></svg>
           直交させる
-        </button>
-        <button type="button" onClick={() => props.onReset()}>
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3V8H8M3 8a7 7 0 1 1 1 6" /></svg>
-          リセット
         </button>
       </div>
       <input

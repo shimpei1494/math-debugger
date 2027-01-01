@@ -1,19 +1,38 @@
-import { createEffect, createSignal, lazy, Loading, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, lazy, Loading, Match, onSettled, Switch } from "solid-js";
 import { DotProductLab } from "./labs/dot-product/DotProductLab";
-import { initialAngle } from "./labs/shared/createLab";
+import { initialAngle, initialPair, type LabInput } from "./labs/shared/createLab";
 
 const CrossProductLab = lazy(() => import("./labs/cross-product/CrossProductLab"));
+const LinearCombinationLab = lazy(() => import("./labs/linear-combination/LinearCombinationLab"));
+
+const lessons = {
+  "dot-product": "内積",
+  "cross-product": "外積",
+  "linear-combination": "線形結合",
+};
+const routes = Object.keys(lessons) as (keyof typeof lessons)[];
+const currentRoute = () => routes.find(key => location.hash === "#" + key) ?? "dot-product";
 
 export function App() {
-  const [angle, setAngle] = createSignal(initialAngle);
-  const [cross, setCross] = createSignal(location.hash === "#cross-product");
+  const initial = currentRoute();
+  const [route, setRoute] = createSignal(initial);
+  const [input, setInput] = createSignal<LabInput>({
+    mode: initial === "linear-combination" ? "components" : "angle",
+    angle: initialAngle,
+    pair: initialPair,
+  });
+  const change = (patch: Partial<LabInput>) => setInput(previous => ({ ...previous, ...patch }));
 
   onSettled(() => {
-    const navigate = () => setCross(location.hash === "#cross-product");
+    const navigate = () => {
+      const next = currentRoute();
+      if (next === "linear-combination") change({ mode: "components" });
+      setRoute(next);
+    };
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
   });
-  createEffect(cross, active => { document.title = "Math Debugger | " + (active ? "外積" : "内積"); });
+  createEffect(route, active => { document.title = "Math Debugger | " + lessons[active]; });
 
   return (
     <main>
@@ -24,14 +43,17 @@ export function App() {
         </svg>
         Math Debugger
         <nav aria-label="教材">
-          <a href="#dot-product" aria-current={!cross() ? "page" : undefined}>内積</a>
-          <a href="#cross-product" aria-current={cross() ? "page" : undefined}>外積</a>
+          {routes.map(key =>
+            <a href={`#${key}`} aria-current={route() === key ? "page" : undefined}>{lessons[key]}</a>
+          )}
         </nav>
       </header>
-      <Loading on={cross()} fallback={<p>教材を読み込んでいます…</p>}>
-        <Show when={cross()} fallback={<DotProductLab angle={angle()} onAngleChange={setAngle} />}>
-          <CrossProductLab angle={angle()} onAngleChange={setAngle} />
-        </Show>
+      <Loading on={route()} fallback={<p>教材を読み込んでいます…</p>}>
+        <Switch>
+          <Match when={route() === "dot-product"}><DotProductLab input={input()} onChange={change} /></Match>
+          <Match when={route() === "cross-product"}><CrossProductLab input={input()} onChange={change} /></Match>
+          <Match when={route() === "linear-combination"}><LinearCombinationLab input={input()} onChange={change} /></Match>
+        </Switch>
       </Loading>
     </main>
   );

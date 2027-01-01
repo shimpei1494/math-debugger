@@ -8,6 +8,7 @@ export const initialView = { yaw: 33, elevation: 52 };
 type Props = {
   result: CrossProduct;
   order: string;
+  format: (n: number) => string;
   step: Step;
   view: View;
   onViewChange: (view: View) => void;
@@ -21,15 +22,17 @@ function Arrow(props: { start: Point; end: Point; color: string; label: string; 
   const length = () => Math.hypot(dx(), dy());
   const offset = () => 16 / Math.max(length(), 0.01);
   return (
-    <g fill={props.color}>
-      <g transform={`translate(${props.start.x} ${props.start.y}) rotate(${Math.atan2(dy(), dx()) * 180 / Math.PI})`}>
-        <path d={`M0 0H${Math.max(0, length() - 8)}`} stroke={props.color}
-          stroke-width={props.emphasis ? 5 : 3.5} stroke-linecap="round" />
-        <path transform={`translate(${length()} 0) scale(${Math.min(1, length() / 12)})`} d="M0 0L-13 -6L-10 0L-13 6Z" />
+    <Show when={length() > 0.001}>
+      <g fill={props.color}>
+        <g transform={`translate(${props.start.x} ${props.start.y}) rotate(${Math.atan2(dy(), dx()) * 180 / Math.PI})`}>
+          <path d={`M0 0H${Math.max(0, length() - 8)}`} stroke={props.color}
+            stroke-width={props.emphasis ? 5 : 3.5} stroke-linecap="round" />
+          <path transform={`translate(${length()} 0) scale(${Math.min(1, length() / 12)})`} d="M0 0L-13 -6L-10 0L-13 6Z" />
+        </g>
+        <text x={props.end.x + dx() * offset()} y={props.end.y + dy() * offset() + 5}
+          text-anchor="middle" class={css.label}>{props.label}</text>
       </g>
-      <text x={props.end.x + dx() * offset()} y={props.end.y + dy() * offset() + 5}
-        text-anchor="middle" class={css.label}>{props.label}</text>
-    </g>
+    </Show>
   );
 }
 
@@ -40,11 +43,15 @@ export function CrossDiagram(props: Props) {
     const { origin, a, corner, b } = scene();
     return [origin, a, corner, b].map(p => `${p.x},${p.y}`).join(" ");
   };
+  const heightLine = () => {
+    const { b, foot } = scene();
+    return foot ? `M${b.x} ${b.y}L${foot.x} ${foot.y}` : "";
+  };
   let drag: { x: number; y: number; view: View } | undefined;
 
   return (
     <svg class={css.scene} viewBox="0 0 460 260" role="img" tabindex="0"
-      aria-label={`${props.order} の z 成分 ${props.result.z.toFixed(2)}、面積 ${props.result.area.toFixed(2)}。ドラッグまたは矢印キーで回転`}
+      aria-label={`${props.order} の z 成分 ${props.format(props.result.z)}、面積 ${props.format(props.result.area)}。ドラッグまたは矢印キーで回転`}
       onPointerDown={event => {
         if (event.isPrimary && event.button === 0) {
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -75,7 +82,7 @@ export function CrossDiagram(props: Props) {
       <polygon points={polygon()} fill={`url(#${id})`} stroke="#87c5ff"
         stroke-dasharray="5 4" stroke-width={props.step === "area" ? 2.6 : 1.5} />
       <Show when={props.step === "area" || props.step === "determinant"}>
-        <path d={`M${scene().b.x} ${scene().b.y}L${scene().foot.x} ${scene().foot.y}`}
+        <path d={heightLine()}
           fill="none" stroke="#f7df93" stroke-dasharray="3 3" stroke-width="2" />
       </Show>
       <Arrow start={scene().origin} end={scene().a} color="#63ecd1" label="A" emphasis={props.step === "plane"} />
