@@ -10,14 +10,18 @@ test("60° の B は (1, √3) で内積は 3", () => {
 });
 
 test("同方向・直交・逆方向では軸上の座標が厳密に 0 になる", () => {
-  assert.deepEqual(calculateDotProduct(0), { b: { x: 2, y: 0 }, dot: 6 });
-  assert.deepEqual(calculateDotProduct(90), { b: { x: 0, y: 2 }, dot: 0 });
-  assert.deepEqual(calculateDotProduct(180), { b: { x: -2, y: 0 }, dot: -6 });
+  assert.deepEqual(calculateDotProduct(0), { b: { x: 2, y: 0 }, products: { x: 6, y: 0 }, dot: 6, projection: 2 });
+  assert.deepEqual(calculateDotProduct(90), { b: { x: 0, y: 2 }, products: { x: 0, y: 0 }, dot: 0, projection: 0 });
+  assert.deepEqual(calculateDotProduct(180), { b: { x: -2, y: 0 }, products: { x: -6, y: 0 }, dot: -6, projection: -2 });
 });
 
 test("スライダーの全角度で B の長さと内積の符号を保つ", () => {
   for (let angle = 0; angle <= 180; angle++) {
-    const { b, dot } = calculateDotProduct(angle);
+    const { b, products, dot, projection } = calculateDotProduct(angle);
+    assert.equal(products.x, 3 * b.x);
+    assert.equal(products.y, 0);
+    assert.equal(dot, products.x + products.y);
+    assert.ok(Math.abs(projection - b.x) < 1e-12);
     assert.ok(Math.abs(Math.hypot(b.x, b.y) - 2) < 1e-12, `${angle}°`);
     assert.equal(Math.sign(dot), Math.sign(90 - angle), `${angle}°`);
     assert.equal(dot, 3 * b.x, `${angle}°`);

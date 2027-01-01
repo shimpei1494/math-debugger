@@ -14,7 +14,10 @@ export function calculateDotProduct(angleDegrees: number) {
     y: angleDegrees === 180 ? 0 : lengthB * Math.sin(radians),
   };
 
-  return { b, dot: lengthA * b.x };
+  const products = { x: lengthA * b.x, y: 0 * b.y };
+  const dot = products.x + products.y;
+  const projection = dot / lengthA;
+  return { b, products, dot, projection };
 }
 
 export type DotProduct = ReturnType<typeof calculateDotProduct>;
