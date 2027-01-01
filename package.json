@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "test": "node --test \"src/**/*.test.ts\"",
     "e2e": "e2e run"
   },
   "keywords": [],

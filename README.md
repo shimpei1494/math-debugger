@@ -2,6 +2,10 @@
 
 数学の計算を一歩ずつたどる線形代数の学習アプリ。最初のデモでは長さ 3 と 2 のベクトルの角度を変え、内積の符号と直交の関係を確認できます。
 
+## 構成
+
+`src/labs/` 以下を教材ごとに分け、数値計算を Solid と描画から独立させています。[設計と次のステップ操作](docs/architecture.md)・[開発記録](docs/build-journal.md)
+
 ## ローカル開発
 
 Node.js 24.8 以上の 24 系と npm を想定しています。
@@ -14,9 +18,12 @@ npm run dev
 ## 検証
 
 ```sh
+npm test
 npm run build
 npm run e2e
 ```
+
+`npm test` は Node.js の標準テストランナーで教材の計算を検証します。`npm run build` はアプリとテストの型検査後に Vite でビルドします。
 
 [e2e](https://e2e.com/) の Web エンジンで Vite を 5179 番ポートに起動します。初回は Chromium のダウンロードが必要な場合があります。モデルや API キーは不要です。
 

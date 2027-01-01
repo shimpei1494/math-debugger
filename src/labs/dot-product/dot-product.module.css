@@ -1,0 +1,62 @@
+.lab h1 {
+  font-size: clamp(21px, 5vw, 34px);
+  margin: 1em 0 0;
+}
+
+.lab p {
+  color: #bacbe2;
+}
+
+.lab b,
+.lab output {
+  color: #63ecd1;
+}
+
+.lab em {
+  color: #ffbc75;
+  font-style: normal;
+}
+
+.lab svg,
+.controls {
+  background: #132239;
+  border-radius: 18px;
+}
+
+.lab svg,
+.controls input {
+  display: block;
+  width: 100%;
+}
+
+.controls {
+  padding: 22px;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls input {
+  accent-color: #ffbc75;
+  margin: 16px 0;
+  cursor: pointer;
+}
+
+.controls output {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.controls button {
+  border: 1px solid #607591;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  padding: 10px 14px;
+  margin-right: 8px;
+  cursor: pointer;
+}
+
+.controls button:first-of-type {
+  color: #0c1524;
+  background: #63ecd1;
+}
