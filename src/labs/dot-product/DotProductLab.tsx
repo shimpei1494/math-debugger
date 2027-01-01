@@ -1,11 +1,14 @@
-import { createEffect, createMemo, createSignal, createUniqueId } from "solid-js";
-import { calculateDotProduct, lengthA, lengthB } from "./calculation";
-import { advance, seek, start, stepDuration, steps, toggle, type Step } from "./playback";
-import { StepPanel } from "./StepPanel";
+import { createMemo } from "solid-js";
+import { lengthA, lengthB } from "../../math/vectorPair";
+import { AngleControls } from "../shared/AngleControls";
+import { Formula } from "../shared/Formula";
+import { createLab, type LabProps } from "../shared/createLab";
+import { StepPanel } from "../shared/StepPanel";
+import styles from "../shared/lab.module.css";
+import { calculateDotProduct } from "./calculation";
+import { expressions, formula, titles } from "./formulas";
+import { steps, type Step } from "./steps";
 import { VectorDiagram } from "./VectorDiagram";
-import styles from "./dot-product.module.css";
-
-const initialAngle = 60;
 
 function explain(step: Step, dot: number) {
   if (step === "products") return "A の y 成分が 0 なので、y 方向の積は常に 0 です。";
@@ -17,26 +20,9 @@ function explain(step: Step, dot: number) {
     : "B の水平成分は左向き。内積は負です。";
 }
 
-export function DotProductLab() {
-  const angleId = createUniqueId();
-  const [angle, setAngle] = createSignal(initialAngle);
-  const [playback, setPlayback] = createSignal(start);
-  const step = () => steps[playback().index];
-  const calculation = createMemo(() => calculateDotProduct(angle()));
-
-  function changeAngle(degrees: number) {
-    setAngle(degrees);
-    setPlayback(start);
-  }
-
-  createEffect(
-    () => playback(),
-    state => {
-      if (!state.playing) return;
-      const timer = window.setTimeout(() => setPlayback(advance), stepDuration);
-      return () => window.clearTimeout(timer);
-    },
-  );
+export function DotProductLab(props: LabProps) {
+  const lab = createLab(props, steps);
+  const calculation = createMemo(() => calculateDotProduct(props.angle));
 
   return (
     <article class={styles.lab}>
@@ -44,44 +30,24 @@ export function DotProductLab() {
       <p class={styles.intro}>長さ {lengthA} の <b>A</b> を固定して、長さ {lengthB} の <em>B</em> の先端をドラッグしてみよう。</p>
       <div class={styles.workspace}>
         <section class={styles.graph} aria-label="ベクトルの操作">
-          <VectorDiagram angle={angle()} calculation={calculation()} step={step()} onAngleChange={changeAngle} />
-          <div class={styles.controls}>
-            <div class={styles.settings}>
-              <label for={angleId}>角度 θ <strong>{angle()}°</strong></label>
-              <button type="button" onClick={() => changeAngle(90)}>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2V17H18M3 11H9V17" /></svg>
-                直交させる
-              </button>
-              <button type="button" onClick={() => changeAngle(initialAngle)}>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3V8H8M3 8a7 7 0 1 1 1 6" /></svg>
-                リセット
-              </button>
-            </div>
-            <input
-              id={angleId}
-              type="range"
-              min="0"
-              max="180"
-              value={angle()}
-              aria-valuetext={`${angle()}度`}
-              style={{ "--position": `${angle() / 1.8}%` }}
-              onInput={event => changeAngle(event.currentTarget.valueAsNumber)}
-            />
-            <div class={styles.ticks} aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span></div>
-          </div>
+          <VectorDiagram angle={props.angle} calculation={calculation()} step={lab.step()} onAngleChange={lab.changeAngle} />
+          <AngleControls id={lab.angleId} angle={props.angle} onChange={lab.changeAngle} onReset={lab.reset} />
         </section>
         <StepPanel
-          calculation={calculation()}
-          playback={playback()}
-          onSeek={index => setPlayback(seek(index))}
-          onToggle={() => setPlayback(toggle)}
+          steps={steps}
+          titles={titles}
+          formula={(step, reached) => reached ? formula(step, calculation()) : <Formula tex={expressions[step]} />}
+          playback={lab.playback()}
+          onSeek={lab.seek}
+          onToggle={lab.toggle}
         />
       </div>
       <section class={styles.result} aria-label="内積の計算結果">
         <div>
-          <strong>A · B</strong> = {lengthA} × {lengthB} × cos({angle()}°) ≈ <output for={angleId}>{calculation().dot.toFixed(2)}</output>
+          <Formula tex={`A \\cdot B = ${lengthA} \\times ${lengthB} \\times \\cos(${props.angle}^\\circ) \\approx`} />
+          <output for={lab.angleId}>{calculation().dot.toFixed(2)}</output>
         </div>
-        <p aria-live="polite">{explain(step(), calculation().dot)}</p>
+        <p aria-live="polite">{explain(lab.step(), calculation().dot)}</p>
       </section>
     </article>
   );

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advance, lastStep, seek, start, toggle } from "./playback.ts";
+import { playbackFor, start } from "./playback.ts";
+
+const lastStep = 3;
+const { advance, seek, toggle } = playbackFor(lastStep + 1);
 
 test("再生と一時停止を繰り返しても現在の位置から再開する", () => {
   const paused = toggle(advance(toggle(start)));

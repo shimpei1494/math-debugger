@@ -1,0 +1,192 @@
+.lab {
+  --mint: #63ecd1;
+  --orange: #ffbc75;
+  --edge: #293b54;
+  --panel: #131f32;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab h1 {
+  margin: 32px 0 6px;
+  font-size: clamp(23px, 3.3vw, 35px);
+  line-height: 1.35;
+  letter-spacing: .015em;
+}
+
+.intro { margin: 0 0 24px; color: #b8c9df; }
+.lab b, .lab output { color: var(--mint); }
+.lab em { color: var(--orange); font-style: normal; font-weight: bold; }
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1.24fr 1fr;
+  gap: 20px;
+}
+
+.graph, .steps, .result {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  min-width: 0;
+}
+
+.graph, .steps { display: flex; flex-direction: column; }
+.graph { overflow: hidden; }
+.diagram { display: block; width: 100%; flex: 1; min-height: 0; }
+.controls { padding: 18px 24px; border-top: 1px solid var(--edge); }
+.settings, .ticks, .stepHeader, .result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settings label { margin-right: auto; font-weight: 600; }
+.settings strong { margin-left: 6px; color: var(--orange); font-size: 23px; }
+
+.lab button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #3d516d;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: 600 14px/1.4 system-ui, sans-serif;
+  padding: 9px 13px;
+}
+
+.lab button svg {
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.lab button:disabled { opacity: .42; cursor: default; }
+.lab button:enabled:hover { background-color: #263851; }
+.lab :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+
+.controls input {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 10px 0 0;
+  appearance: none;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--orange) var(--position), #425571 var(--position)) center / 100% 5px no-repeat;
+}
+
+.controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 5px #ffbc751c;
+}
+
+.controls input::-moz-range-thumb { background: var(--orange); border: 0; }
+.ticks { font: 13px monospace; color: #a3b6cf; }
+
+.steps { padding: 21px; }
+.stepHeader h2 { margin: 0; font-size: 18px; }
+.stepHeader > span { color: var(--mint); font: bold 14px monospace; }
+.steps ol {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  margin: 14px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li button {
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  justify-content: start;
+  gap: 14px;
+  padding: 10px 12px;
+  border-color: transparent;
+}
+
+.steps button[aria-current] {
+  border-color: #36887e;
+  background: #163634;
+  color: var(--mint);
+}
+
+.number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: #263852;
+  border-radius: 50%;
+  font: 600 13px monospace;
+}
+
+[aria-current] .number { color: #0b1927; background: var(--mint); }
+.formula { display: block; min-height: 1.6em; margin-top: 5px; font: 14px/1.4 monospace; color: #a8bbd4; }
+[aria-current] .formula { color: #dcf8f5; }
+
+.transport {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 9px;
+}
+
+.transport button { height: 44px; padding: 0 4px; }
+.transport .play { color: #082624; border-color: transparent; background: var(--mint); }
+.transport .play:enabled:hover { background: #91ffe9; }
+.transport .play svg { fill: currentColor; }
+
+.result {
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding: 19px 26px;
+  background: #111f31;
+}
+
+.result > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 18px; }
+.result output { font: 700 28px monospace; }
+.result p { margin: 0; color: #c4d2e6; font-size: 15px; }
+
+@media (max-width: 970px) {
+  .workspace { grid-template-columns: 1.12fr 1fr; gap: 12px; }
+  .steps, .controls { padding: 16px; }
+  .steps li button { gap: 10px; padding: 9px; }
+  .formula { font-size: 13px; }
+  .settings button { padding: 9px; font-size: 13px; }
+}
+
+@media (max-width: 780px) {
+  .workspace { grid-template-columns: 1fr; }
+  .diagram { flex: auto; }
+  .lab h1 { margin-top: 20px; }
+  .intro { font-size: 14px; margin-bottom: 16px; }
+  .result { padding: 16px; margin-top: 12px; }
+  .result > div { gap: 6px; font-size: 15px; }
+  .result output { font-size: 23px; }
+}
+
+@media (max-width: 430px) {
+  .controls, .steps { padding: 13px; }
+  .settings { gap: 5px; }
+  .settings label { font-size: 14px; }
+  .settings strong { margin-left: 1px; font-size: 18px; }
+  .settings button { padding: 9px 7px; }
+  .settings button svg { display: none; }
+  .steps li button { padding: 7px; gap: 8px; }
+  .formula { font-size: 12px; }
+  .transport { gap: 6px; }
+  .transport button { gap: 4px; font-size: 13px; }
+}
+
+.lab :global(.katex) { font-size: 1.05em; }

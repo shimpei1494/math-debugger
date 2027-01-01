@@ -1,6 +1,7 @@
 import { createUniqueId, Match, Show, Switch } from "solid-js";
-import { angleFromDirection, lengthA, lengthB, type DotProduct } from "./calculation";
-import type { Step } from "./playback";
+import { lengthA, lengthB } from "../../math/vectorPair";
+import { angleFromDirection, type DotProduct } from "./calculation";
+import type { Step } from "./steps";
 import styles from "./dot-product.module.css";
 
 const scale = 60;

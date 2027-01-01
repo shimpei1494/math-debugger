@@ -31,15 +31,27 @@ header svg {
   stroke-linejoin: round;
 }
 
-header small {
+header nav {
   margin-left: auto;
-  color: #63ecd1;
-  font: 12px monospace;
-  letter-spacing: 1px;
+  display: flex;
+  background: #131f32;
+  border: 1px solid #293b54;
+  border-radius: 11px;
+  padding: 3px;
 }
+
+header a {
+  padding: 6px clamp(12px, 3vw, 26px);
+  font-size: 14px;
+  color: #c4d2e6;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+header a:hover { background: #263851; }
+header a[aria-current] { color: #63ecd1; background: #1b4045; }
 
 @media (max-width: 520px) {
   header { height: 60px; gap: 8px; font-size: 16px; }
-  header small { font-size: 10px; }
   header svg { width: 24px; }
 }
