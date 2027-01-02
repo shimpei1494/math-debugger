@@ -2,8 +2,9 @@ import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
 test.describe("内積", () => {
-  test.beforeEach(async ({ app }) => {
+  test.beforeEach(async ({ app, screen }) => {
     await app.open("/");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
   });
 
   test("初期角度は 60° で内積は正", async ({ screen }) => {

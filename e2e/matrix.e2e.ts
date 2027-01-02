@@ -4,6 +4,7 @@ import { expect } from "e2e";
 test.describe("行列変換", () => {
   test("線形結合で編集した A を反時計回りに 90° 回転する", async ({ app, screen }) => {
     await app.open("/#linear-combination");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("spinbutton", { name: "A の y 成分" }).fill("-1.5");
     await screen.getByRole("link", { name: "行列変換" }).click();
     await screen.getByRole("button", { name: /変換後のベクトルを描く/ }).click();
@@ -15,6 +16,7 @@ test.describe("行列変換", () => {
 
   test("計算を巻き戻すと 1 行目と x 成分の説明に戻る", async ({ app, screen, browser }) => {
     await app.open("/#matrix-transform");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("button", { name: "半分" }).click();
     await screen.getByRole("button", { name: /2 行目から/ }).click();
     await screen.getByText("3 / 4").waitFor();
@@ -30,6 +32,7 @@ test.describe("行列変換", () => {
     await browser.clock.install({ time: new Date("2026-01-01T09:00:00Z") });
     await browser.clock.pauseAt(new Date("2026-01-01T10:00:00Z"));
     await app.open("/#matrix-transform");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("button", { name: "再生" }).click();
     await browser.clock.runFor(6100);
     await screen.getByText("3 / 4").waitFor();
@@ -44,6 +47,7 @@ test.describe("行列変換", () => {
 
   test("ゼロ行列で終点が原点に移る", async ({ app, screen }) => {
     await app.open("/#matrix-transform");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("spinbutton", { name: "M の 1 行 2 列" }).fill("0");
     await screen.getByRole("spinbutton", { name: "M の 2 行 1 列" }).fill("0");
     await screen.getByRole("button", { name: /変換後のベクトルを描く/ }).click();
@@ -54,6 +58,7 @@ test.describe("行列変換", () => {
 
   test("リセットして内積に戻っても B の編集値を保つ", async ({ app, screen }) => {
     await app.open("/#linear-combination");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("spinbutton", { name: "B の y 成分" }).fill("4");
     await screen.getByRole("link", { name: "行列変換" }).click();
     await screen.getByRole("spinbutton", { name: "A の x 成分" }).fill("-1");
@@ -70,6 +75,7 @@ test.describe("行列変換", () => {
   test("狭い画面でも大きな小数の行列積が収まる", async ({ app, screen, browser }) => {
     await browser.setViewport({ width: 320, height: 800 });
     await app.open("/#matrix-transform");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     for (const name of ["M の 1 行 1 列", "M の 1 行 2 列", "M の 2 行 1 列", "M の 2 行 2 列", "A の x 成分", "A の y 成分"]) {
       await screen.getByRole("spinbutton", { name }).fill("-9.99");
     }

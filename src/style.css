@@ -65,3 +65,32 @@ header a[aria-current] { color: #63ecd1; background: #1b4045; }
 @media (max-width: 360px) {
   header a { font-size: 13px; padding-inline: 2px; }
 }
+
+.views {
+  display:flex;
+  border-bottom:1px solid #263448;
+  gap:26px;
+  margin-top:10px;
+}
+.views button {
+  cursor:pointer;
+  background:none;
+  border:none;
+  color:#a5bad5;
+  border-bottom:3px solid transparent;
+  padding:12px 2px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font:600 15px system-ui,sans-serif;
+}
+.views button:hover { color:#eef5ff; }
+.views button[aria-pressed=true] { color:#63ecd1; border-color:currentColor; }
+.views svg { width:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+@media(max-width:720px) {
+  .views {margin-top:0;gap:4px;justify-content:space-between;}
+  .views button {flex:auto;font-size:13px;gap:4px;padding-inline:0;}
+  .views svg {width:16px;}
+}
+@media(max-width:360px) { .views svg { display:none; } }

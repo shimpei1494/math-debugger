@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { transforms } from "../../math/matrix.ts";
-import { transform } from "./calculation.ts";
+import { interpolate, transform, transforms, verticalScale } from "../../math/matrix.ts";
 
 test("90° の反時計回りの回転は長さを保ち、4 回で元に戻る", () => {
   const a = { x: 3, y: -4 };
@@ -30,4 +29,14 @@ test("小数の打ち消しで原点に移る場合と小さな非ゼロの成�
   const a = { x: 3, y: -1 };
   assert.deepEqual(transform({ x: { x: 0.1, y: 0.3 }, y: { x: -1, y: -3 } }, a), { x: 0, y: 0 });
   assert.equal(transform(transforms.shrink, { x: 0.01, y: 0 }).x, 0.005);
+});
+
+test("回転の途中も長さが保たれ、反転の中間では縦の成分だけが消える", () => {
+  const p = { x: -3, y: 4 };
+  for (let i = 0; i <= 20; i++) {
+    const v = transform(interpolate(transforms.rotate, i / 20), p);
+    assert.ok(Math.abs(Math.hypot(v.x, v.y) - 5) < 1e-12);
+  }
+  assert.deepEqual(interpolate(transforms.reflect, 0.5), verticalScale(0));
+  assert.deepEqual(transform(verticalScale(-1), p), { x: -3, y: -4 });
 });

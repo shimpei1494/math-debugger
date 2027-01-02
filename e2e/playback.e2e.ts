@@ -2,10 +2,11 @@ import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
 test.describe("内積のステップ実行", () => {
-  test.beforeEach(async ({ app, browser }) => {
+  test.beforeEach(async ({ app, screen, browser }) => {
     await browser.clock.install({ time: new Date("2026-01-01T09:00:00Z") });
     await browser.clock.pauseAt(new Date("2026-01-01T10:00:00Z"));
     await app.open("/");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
   });
 
   test("再生を一時停止すると、その時点の成分積で止まる", async ({ screen, browser }) => {

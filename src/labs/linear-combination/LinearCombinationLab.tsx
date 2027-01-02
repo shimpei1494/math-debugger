@@ -1,5 +1,5 @@
-import { createMemo, createSignal } from "solid-js";
-import { createLab, type LabProps } from "../shared/createLab";
+import { createMemo } from "solid-js";
+import { createLab, initialPair, type LabProps } from "../shared/createLab";
 import { VectorControls } from "../shared/VectorControls";
 import { VectorPlane, colors, type Arrow } from "../shared/VectorPlane";
 import { StepPanel } from "../shared/StepPanel";
@@ -18,14 +18,12 @@ const titles = {
 
 export default function LinearCombinationLab(props: LabProps) {
   const lab = createLab(props, steps);
-  const [s, setS] = createSignal(1);
-  const [t, setT] = createSignal(1);
+  const s = () => props.input.factors.s;
+  const t = () => props.input.factors.t;
   const result = createMemo(() => combine(props.input.pair, s(), t()));
 
   function reset() {
-    setS(1);
-    setT(1);
-    lab.reset();
+    lab.edit({ factors: { s: 1, t: 1 }, pair: initialPair });
   }
 
   function expression(step: Step, reached: boolean) {
@@ -83,12 +81,12 @@ export default function LinearCombinationLab(props: LabProps) {
           <div class={css.factors}>
             {(["s", "t"] as const).map(name => {
               const value = name === "s" ? s : t;
-              const set = name === "s" ? setS : setT;
+              const set = (n: number) => lab.edit({ factors: { ...props.input.factors, [name]: n } });
               return (
                 <label>
                   <span>係数 {name}<strong>{numberText(value())}</strong></span>
                   <input type="range" aria-label={`係数 ${name}`} min="-3" max="3" step="0.5" value={value()}
-                    onInput={event => { set(event.currentTarget.valueAsNumber); lab.rewind(); }} />
+                    onInput={event => { set(event.currentTarget.valueAsNumber); }} />
                   <span aria-hidden="true">−3 <span>0</span> 3</span>
                 </label>
               );

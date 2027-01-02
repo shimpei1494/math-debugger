@@ -6,6 +6,7 @@ test.describe("線形結合と成分入力", () => {
     await browser.clock.install({ time: new Date("2026-01-01T09:00:00Z") });
     await browser.clock.pauseAt(new Date("2026-01-01T10:00:00Z"));
     await app.open("/#linear-combination");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     const play = screen.getByRole("button", { name: "再生" });
     const s = screen.getByRole("slider", { name: "係数 s" });
     const result = screen.getByRole("status", { name: "合成ベクトル" });
@@ -32,6 +33,7 @@ test.describe("線形結合と成分入力", () => {
 
   test("成分の編集を内積と外積に引き継ぎ、角度の入力も保つ", async ({ app, screen }) => {
     await app.open("/");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("slider").press("End");
     await screen.getByRole("link", { name: "線形結合" }).click();
     const x = screen.getByRole("spinbutton", { name: "B の x 成分" });
@@ -52,6 +54,7 @@ test.describe("線形結合と成分入力", () => {
 
   test("入力範囲外では最後の有効な値を使い、フォーカスを外すと元に戻る", async ({ app, screen }) => {
     await app.open("/#linear-combination");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     const field = screen.getByRole("spinbutton", { name: "A の x 成分" });
     await screen.getByRole("button", { name: /対応する成分/ }).click();
     await field.fill("11");
@@ -68,6 +71,7 @@ test.describe("線形結合と成分入力", () => {
 
   test("打ち消し合う場合と射影の方向が定まらない場合を区別する", async ({ app, screen }) => {
     await app.open("/#linear-combination");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("spinbutton", { name: "B の x 成分" }).fill("-2");
     await screen.getByRole("spinbutton", { name: "B の y 成分" }).fill("-1");
     await screen.getByRole("button", { name: /対応する成分/ }).click();
@@ -87,6 +91,7 @@ test.describe("線形結合と成分入力", () => {
   test("モバイル幅で小数の計算を最後まで表示し、手順を戻せる", async ({ app, screen, browser }) => {
     await browser.setViewport({ width: 375, height: 812 });
     await app.open("/#linear-combination");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     for (const name of ["A の x 成分", "A の y 成分", "B の x 成分", "B の y 成分"]) {
       await screen.getByRole("spinbutton", { name }).fill("-9.99");
     }

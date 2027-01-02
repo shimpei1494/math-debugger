@@ -22,10 +22,15 @@ function explain(step: Step, dot: number) {
     : "B の水平成分は左向き。内積は負です。";
 }
 
-export function DotProductLab(props: LabProps) {
+export default function DotProductLab(props: LabProps) {
   const lab = createLab(props, steps);
   const calculation = createMemo(() => calculateDotProduct(props.input.angle));
 
+  // 射影を比較中は、入力を変えても射影の図を残す。
+  const edit: typeof lab.edit = patch => {
+    if (patch?.mode || lab.step() !== "projection") lab.edit(patch);
+    else if (patch) props.onChange(patch);
+  };
   const custom = () => props.input.mode === "components";
   const components = createMemo(() => dotComponents(props.input.pair));
 
@@ -59,11 +64,11 @@ export function DotProductLab(props: LabProps) {
       <div class={styles.workspace}>
         <section class={styles.graph} aria-label="ベクトルの操作">
           <Show when={custom()} fallback={
-            <VectorDiagram angle={props.input.angle} calculation={calculation()} step={lab.step()} onAngleChange={lab.changeAngle} />
+            <VectorDiagram angle={props.input.angle} calculation={calculation()} step={lab.step()} onAngleChange={angle => edit({ angle })} />
           }>
             <VectorPlane arrows={arrows()} label={`A = ${coordinates(props.input.pair.a)}、B = ${coordinates(props.input.pair.b)}、内積 ${numberText(components().dot)}`} />
           </Show>
-          <VectorControls id={lab.angleId} input={props.input} onChange={lab.edit} onReset={lab.reset} />
+          <VectorControls id={lab.angleId} input={props.input} onChange={edit} onReset={lab.reset} />
         </section>
         <StepPanel
           steps={steps}

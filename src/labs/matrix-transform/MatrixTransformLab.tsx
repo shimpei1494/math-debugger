@@ -1,5 +1,5 @@
 import { createMemo } from "solid-js";
-import { sameMatrix, transforms } from "../../math/matrix";
+import { sameMatrix, transform, transforms } from "../../math/matrix";
 import { MatrixFields } from "../shared/MatrixFields";
 import { magnitude } from "../../math/vectorPair";
 import { ComponentInput, InputError } from "../shared/ComponentInput";
@@ -8,7 +8,7 @@ import { Formula } from "../shared/Formula";
 import { coordinates, numberText } from "../shared/numbers";
 import { StepPanel } from "../shared/StepPanel";
 import { colors, VectorPlane, type Arrow } from "../shared/VectorPlane";
-import { steps, transform, type Step } from "./calculation";
+import { steps, type Step } from "./calculation";
 import { MatrixGuide } from "./MatrixGuide";
 import styles from "../shared/lab.module.css";
 import css from "../shared/matrix.module.css";

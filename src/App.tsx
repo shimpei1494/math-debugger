@@ -1,12 +1,23 @@
-import { createEffect, createSignal, lazy, Loading, Match, onSettled, Switch } from "solid-js";
+import { createEffect, createSignal, lazy, Loading, Match, onSettled, Show, Switch } from "solid-js";
 import { transforms } from "./math/matrix";
-import { DotProductLab } from "./labs/dot-product/DotProductLab";
+import DotPlay from "./labs/dot-product/DotPlay";
 import { initialAngle, initialPair, type LabInput } from "./labs/shared/createLab";
 
+const DotProductLab = lazy(() => import("./labs/dot-product/DotProductLab"));
 const CrossProductLab = lazy(() => import("./labs/cross-product/CrossProductLab"));
 const LinearCombinationLab = lazy(() => import("./labs/linear-combination/LinearCombinationLab"));
 const MatrixTransformLab = lazy(() => import("./labs/matrix-transform/MatrixTransformLab"));
 const DeterminantLab = lazy(() => import("./labs/determinant/DeterminantLab"));
+
+const DoorPlay = lazy(() => import("./labs/cross-product/DoorPlay"));
+const ReachPlay = lazy(() => import("./labs/linear-combination/ReachPlay"));
+const GridPlay = lazy(() => import("./labs/shared/GridPlay"));
+
+const views = [
+  ["explore", "触ってみる", "M8 12V5a2 2 0 0 1 4 0v6l6 1q3 1 2 5l-2 5H9l-6-8q0-3 3-2l2 2"],
+  ["challenge", "挑戦する", "M5 22V3q4-2 8 0t7 0v10q-4 2-7 0t-8 0"],
+  ["steps", "仕組みを見る", "M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"],
+] as const;
 
 const lessons = {
   "dot-product": "内積",
@@ -22,12 +33,14 @@ const componentsOnly = (key: keyof typeof lessons) => key === "linear-combinatio
 
 export function App() {
   const initial = currentRoute();
+  const [view, setView] = createSignal<(typeof views)[number][0]>("explore");
   const [route, setRoute] = createSignal(initial);
   const [input, setInput] = createSignal<LabInput>({
     mode: componentsOnly(initial) ? "components" : "angle",
     angle: initialAngle,
     pair: initialPair,
-    matrix: transforms.rotate,
+    factors: { s: 1, t: 1 },
+    matrix: initial === "determinant" ? transforms.identity : transforms.rotate,
   });
   const change = (patch: Partial<LabInput>) => setInput(previous => ({ ...previous, ...patch }));
 
@@ -56,14 +69,33 @@ export function App() {
           )}
         </nav>
       </header>
-      <Loading on={route()} fallback={<p>教材を読み込んでいます…</p>}>
-        <Switch>
-          <Match when={route() === "dot-product"}><DotProductLab input={input()} onChange={change} /></Match>
-          <Match when={route() === "cross-product"}><CrossProductLab input={input()} onChange={change} /></Match>
-          <Match when={route() === "linear-combination"}><LinearCombinationLab input={input()} onChange={change} /></Match>
-          <Match when={route() === "matrix-transform"}><MatrixTransformLab input={input()} onChange={change} /></Match>
-          <Match when={route() === "determinant"}><DeterminantLab input={input()} onChange={change} /></Match>
-        </Switch>
+      <div class="views" role="group" aria-label="学び方">
+        {views.map(([key, label, icon]) =>
+          <button type="button" aria-pressed={view() === key ? "true" : "false"} onClick={() => setView(key)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+            {label}
+          </button>
+        )}
+      </div>
+      <Loading on={route() + view()} fallback={<p>教材を読み込んでいます…</p>}>
+        <Show when={view() === "steps"} fallback={
+          <Switch>
+            <Match when={route() === "dot-product"}><DotPlay input={input()} onChange={change} challenge={view() === "challenge"} /></Match>
+            <Match when={route() === "cross-product"}><DoorPlay input={input()} onChange={change} challenge={view() === "challenge"} /></Match>
+            <Match when={route() === "linear-combination"}><ReachPlay input={input()} onChange={change} challenge={view() === "challenge"} /></Match>
+            <Match when={route() === "matrix-transform" || route() === "determinant"}>
+              <GridPlay input={input()} onChange={change} challenge={view() === "challenge"} area={route() === "determinant"} />
+            </Match>
+          </Switch>
+        }>
+          <Switch>
+            <Match when={route() === "dot-product"}><DotProductLab input={input()} onChange={change} /></Match>
+            <Match when={route() === "cross-product"}><CrossProductLab input={input()} onChange={change} /></Match>
+            <Match when={route() === "linear-combination"}><LinearCombinationLab input={input()} onChange={change} /></Match>
+            <Match when={route() === "matrix-transform"}><MatrixTransformLab input={input()} onChange={change} /></Match>
+            <Match when={route() === "determinant"}><DeterminantLab input={input()} onChange={change} /></Match>
+          </Switch>
+        </Show>
       </Loading>
     </main>
   );

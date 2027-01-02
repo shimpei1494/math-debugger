@@ -4,6 +4,7 @@ import { expect } from "e2e";
 test.describe("行列式", () => {
   test("行列変換で 2 倍にすると単位正方形の面積は 4 倍になる", async ({ app, screen }) => {
     await app.open("/#matrix-transform");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("button", { name: "2倍" }).click();
     await screen.getByRole("link", { name: "行列式" }).click();
     await screen.getByRole("button", { name: /面積と向き/ }).click();
@@ -15,6 +16,7 @@ test.describe("行列式", () => {
 
   test("列を交換すると面積を保ったまま符号と向きが反転する", async ({ app, screen }) => {
     await app.open("/#determinant");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("button", { name: "面積3倍" }).click();
     await screen.getByRole("status").filter({ hasText: /^3$/ }).waitFor();
     await screen.getByRole("button", { name: "列を交換" }).click();
@@ -27,6 +29,7 @@ test.describe("行列式", () => {
 
   test("行列式で編集した小数の行列を行列変換でも使う", async ({ app, screen }) => {
     await app.open("/#determinant");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("button", { name: "せん断" }).click();
     await screen.getByRole("spinbutton", { name: "M の 2 行 1 列" }).fill("-1.25");
     await screen.getByRole("link", { name: "行列変換" }).click();
@@ -39,6 +42,7 @@ test.describe("行列式", () => {
     await browser.clock.install({ time: new Date("2026-01-01T09:00:00Z") });
     await browser.clock.pauseAt(new Date("2026-01-01T10:00:00Z"));
     await app.open("/#determinant");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("button", { name: "単位行列" }).click();
     await screen.getByRole("button", { name: "再生" }).click();
     await browser.clock.runFor(6100);
@@ -54,6 +58,7 @@ test.describe("行列式", () => {
   test("狭い画面で面積がゼロになる例を確認して巻き戻す", async ({ app, browser, screen }) => {
     await browser.setViewport({ width: 320, height: 800 });
     await app.open("/#determinant");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("button", { name: "一直線" }).click();
     await screen.getByRole("button", { name: /面積と向き/ }).click();
     await screen.getByText("4 / 4").waitFor();

@@ -1,0 +1,15 @@
+.diagram { touch-action:none; cursor:crosshair; user-select:none; }
+.diagram text { font-weight:700; font-size:20px; paint-order:stroke; stroke:#122339; stroke-width:4; }
+.diagram .shadow { font-size:17px; }
+.handle { cursor:grab; }
+.diagram:active { cursor:grabbing; }
+.light { display:flex; align-items:center; gap:18px; margin-top:8px; border-top:1px solid #324660; padding-top:18px; }
+.light > div:first-child { position:relative; flex:none; }
+.light canvas { display:block; width:65px; height:65px; border-radius:50%; }
+.light > div:first-child::after { content:""; position:absolute; right:-5px; top:calc(50% - 5px); width:7px; height:7px; border:2px solid #142138; border-radius:50%; background:var(--mint); }
+.light strong { font-size:14px; }
+.light div p { font-size:13px; }
+@media(max-width:600px) {
+  .diagram text { font-size:25px; }
+  .diagram .shadow {font-size:22px;}
+}

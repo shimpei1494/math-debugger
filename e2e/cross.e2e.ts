@@ -4,6 +4,7 @@ import { expect } from "e2e";
 test.describe("外積", () => {
   test("内積で直交させた角度を外積に引き継ぎ、面積が最大になる", async ({ app, screen, browser }) => {
     await app.open("/");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("button", { name: "直交させる" }).click();
     await screen.getByRole("status").filter({ hasText: "0.00" }).waitFor();
     await screen.getByRole("link", { name: "外積" }).click();
@@ -18,6 +19,7 @@ test.describe("外積", () => {
     await browser.clock.install({ time: new Date("2026-01-01T09:00:00Z") });
     await browser.clock.pauseAt(new Date("2026-01-01T10:00:00Z"));
     await app.open("/#cross-product");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("button", { name: "再生" }).click();
     await browser.clock.runFor(3100);
     await screen.getByText("2 / 4").waitFor();
@@ -32,6 +34,7 @@ test.describe("外積", () => {
 
   test("平行なら外積はゼロになり、向きを表示しない", async ({ app, screen }) => {
     await app.open("/#cross-product");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("slider").press("End");
     await screen.getByRole("button", { name: /右手の法則/ }).click();
 
@@ -43,6 +46,7 @@ test.describe("外積", () => {
 
   test("ドラッグと矢印キーで視点を変えても面積は変化しない", async ({ app, screen, browser }) => {
     await app.open("/#cross-product");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     const image = screen.getByRole("img");
     const box = await image.boundingBox();
     if (!box) throw new Error("外積の図が見つかりません");
@@ -66,6 +70,7 @@ test.describe("外積", () => {
   test("モバイル幅で最終手順まで表示でき、内積へ戻ると角度が保たれる", async ({ app, screen, browser }) => {
     await browser.setViewport({ width: 375, height: 812 });
     await app.open("/#cross-product");
+    await screen.getByRole("button", { name: "仕組みを見る" }).click();
     await screen.getByRole("slider").press("ArrowRight");
     await screen.getByRole("button", { name: /面積を求める/ }).click();
     await screen.getByText("4 / 4").waitFor();
